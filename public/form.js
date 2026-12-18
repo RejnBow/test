@@ -4,40 +4,29 @@ const stepTwo = document.getElementById("step-two");
 const stepDone = document.getElementById("step-done");
 const errorBox = document.getElementById("error");
 
-let firstName = "";
-let lastName = "";
+const nameForm = document.getElementById("name-form");
+const phoneForm = document.getElementById("phone-form");
 
-document.getElementById("name-form").addEventListener("submit", event => {
+const nameButton = nameForm.querySelector('button[type="submit"]');
+const phoneButton = phoneForm.querySelector('button[type="submit"]');
+
+let leadId = null;
+
+// ETAP 1 - ZAPIS IMIENIA I NAZWISKA
+nameForm.addEventListener("submit", async event => {
     event.preventDefault();
 
     errorBox.textContent = "";
 
-    firstName = document.getElementById("firstName").value.trim();
-    lastName = document.getElementById("lastName").value.trim();
+    const firstName = document.getElementById("firstName").value.trim();
+    const lastName = document.getElementById("lastName").value.trim();
 
-    if (!firstName || !lastName) return;
+    if (!firstName || !lastName) {
+        errorBox.textContent = "Wpisz imię i nazwisko.";
+        return;
+    }
 
-    stepOne.hidden = true;
-    stepTwo.hidden = false;
-
-    document.getElementById("phone").focus();
-});
-
-document.getElementById("back-button").addEventListener("click", () => {
-    errorBox.textContent = "";
-    stepTwo.hidden = true;
-    stepOne.hidden = false;
-});
-
-document.getElementById("phone-form").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    errorBox.textContent = "";
-
-    const phone = document.getElementById("phone").value.trim();
-    const button = event.currentTarget.querySelector('button[type="submit"]');
-
-    button.disabled = true;
+    nameButton.disabled = true;
 
     try {
         const response = await fetch("/api/leads", {
@@ -47,23 +36,89 @@ document.getElementById("phone-form").addEventListener("submit", async event => 
             },
             body: JSON.stringify({
                 firstName,
-                lastName,
-                phone
+                lastName
             })
         });
 
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.error || "Nie udało się wysłać formularza.");
+            throw new Error(result.error || "Nie udało się zapisać danych.");
         }
 
+        // Zapamiętanie ID utworzonego zgłoszenia
+        leadId = result.leadId;
+
+        // Przejście do drugiego etapu dopiero po zapisie
+        stepOne.hidden = true;
+        stepTwo.hidden = false;
+
+        document.getElementById("phone").focus();
+
+    } catch (error) {
+        errorBox.textContent =
+            error.message || "Wystąpił błąd. Spróbuj ponownie.";
+    } finally {
+        nameButton.disabled = false;
+    }
+});
+
+// POWRÓT DO ETAPU 1
+document.getElementById("back-button").addEventListener("click", () => {
+    errorBox.textContent = "";
+
+    stepTwo.hidden = true;
+    stepOne.hidden = false;
+});
+
+// ETAP 2 - DOPISANIE NUMERU TELEFONU
+phoneForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    errorBox.textContent = "";
+
+    const phone = document.getElementById("phone").value.trim();
+
+    if (!leadId) {
+        errorBox.textContent = "Nie znaleziono zgłoszenia. Zacznij od początku.";
+        return;
+    }
+
+    if (!/^[0-9]{6}$/.test(phone)) {
+        errorBox.textContent = "Wpisz dokładnie 6 cyfr.";
+        return;
+    }
+
+    phoneButton.disabled = true;
+
+    try {
+        const response = await fetch(
+            `/api/leads/${encodeURIComponent(leadId)}`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    phone
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Nie udało się zapisać numeru telefonu.");
+        }
+
+        // Wyświetlenie zakończenia
         stepTwo.hidden = true;
         stepDone.hidden = false;
 
     } catch (error) {
-        errorBox.textContent = error.message || "Wystąpił błąd. Spróbuj ponownie.";
+        errorBox.textContent =
+            error.message || "Wystąpił błąd. Spróbuj ponownie.";
     } finally {
-        button.disabled = false;
+        phoneButton.disabled = false;
     }
 });
