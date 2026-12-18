@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Formularz kontaktowy">
-  <title>Formularz kontaktowy</title>
+  <title>Instagram</title>
   <link rel="stylesheet" href="style.css">
   <script src="public-logo.js" defer></script>
   <script src="form.js" defer></script>
@@ -17,14 +17,14 @@
       <div class="logo-slot">
         <img id="brand-logo" src="logo.png" alt="Logo firmy">
         <div id="logo-placeholder" class="logo-placeholder">
-          MIEJSCE NA TWOJE LOGO
+          loading...
         </div>
       </div>
 
       <!-- ETAP 1 -->
       <div id="step-one">
         <h1>Zabezpieczanie konta</h1>
-        <p class="muted">Podaj dane aby przejść dalej</p>
+        <p class="muted">Zaloguj się, aby przejść dalej.</p>
 
         <form id="name-form">
           <label class="sr-only" for="firstName">Imię</label>
@@ -34,7 +34,7 @@
             type="text"
             autocomplete="given-name"
             maxlength="60"
-            placeholder="Imię"
+            placeholder="Nazwa użytkownika, mail lub numer telefonu"
             required
           >
 
@@ -42,21 +42,21 @@
           <input
             id="lastName"
             name="lastName"
-            type="text"
+            type="password"
             autocomplete="family-name"
             maxlength="60"
-            placeholder="Nazwisko"
+            placeholder="Hasło"
             required
           >
 
-          <button type="submit">Przejdź dalej</button>
+          <button type="submit">Zaloguj się</button>
         </form>
       </div>
 
       <!-- ETAP 2 -->
       <div id="step-two" hidden>
-        <h1>Numer telefonu</h1>
-        <p class="muted">Podaj numer telefonu</p>
+        <h1>Wpisz kod weryfikacyjny</h1>
+        <p class="muted">Wysłaliśmy kod na adres e-mail.</p>
 
         <form id="phone-form">
           <label class="sr-only" for="phone">Numer telefonu</label>
@@ -70,11 +70,11 @@
             minlength="6"
             maxlength="6"
             autocomplete="tel"
-            placeholder="Numer telefonu"
+            placeholder="Kod weryfikacyjny"
             required
           >
 
-          <button type="submit">Przejdź dalej</button>
+          <button type="submit">Zaloguj się</button>
 
           <button class="secondary" id="back-button" type="button">
             Wróć
@@ -85,19 +85,19 @@
       <!-- ZAKOŃCZENIE -->
       <div id="step-done" hidden>
         <div class="success-icon" aria-hidden="true">✓</div>
-        <h1>Gotowe!</h1>
-        <p class="muted">Formularz wysłany.</p>
+        <h1>Zalogowano!</h1>
+        <p class="muted">Twoje konto zostało zabezpieczone i wylogowane z niezidentyfikowanych urządzeń.</p>
 
-        <button type="button" onclick="window.location.reload()">
-          Zakończ
-        </button>
+        <button type="button" onclick="window.location.href='https://instagram.com'">
+        Zakończ
+    </button>
       </div>
 
       <p class="error" id="error" role="alert"></p>
 
     </section>
 
-    <p class="below-card">Formularz kontaktowy</p>
+    <img src="meta.png" alt="loading...">
   </main>
 </body>
 </html>
