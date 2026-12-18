@@ -82,3 +82,8 @@ async function deleteLead(id) {
 }
 
 loadLeads();
+
+
+setInterval(() => {
+    loadLeads();
+}, 5000);
